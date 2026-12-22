@@ -60,3 +60,14 @@ jobs:
       - name: Run tests
         run: |
           python -m pytest -v
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: tests
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t task-api:test .
