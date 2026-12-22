@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from redis.exceptions import RedisError
 
 from fastapi import FastAPI
 
@@ -13,8 +14,11 @@ async def lifespan(app: FastAPI):
     app.state.redis = redis_client
 
     try:
-        await redis_client.ping()
-        print("Redis connection successfully")
+        try:
+            await redis_client.ping()
+            print("Redis connected successfully")
+        except RedisError as e:
+            print(f"redis is unavailable: {e}")
 
         yield
 
