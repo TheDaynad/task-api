@@ -1,8 +1,9 @@
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.CRUD.user import get_user
 from app.models.task import Task
-from app.shemas.task import TaskCreate, TaskUpdate, TaskPatch
-from sqlalchemy import select,delete
+from app.shemas.task import TaskCreate, TaskPatch, TaskUpdate
 
 
 async def create_task(session: AsyncSession, task_data: TaskCreate):
@@ -77,18 +78,3 @@ async def delete_task(session: AsyncSession, task_id: int):
     await session.commit()
 
     return result.rowcount
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

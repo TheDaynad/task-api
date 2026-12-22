@@ -1,12 +1,12 @@
-from logging.config import fileConfig
 import asyncio
+from logging.config import fileConfig
 
+from sqlalchemy.ext.asyncio import create_async_engine
+
+import app.models  # noqa: F401
 from alembic import context
-
 from app.core.config import settings
 from app.db.base import Base
-from app.models import User,Task
-from sqlalchemy.ext.asyncio import create_async_engine
 
 
 def do_run_migrations(connection):

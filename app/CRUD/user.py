@@ -1,8 +1,9 @@
 
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.models.user import User
-from app.shemas.user import UserCreate, UserUpdate,UserPatch
-from sqlalchemy import select, delete
+from app.shemas.user import UserCreate, UserPatch, UserUpdate
 
 
 async def create_user(session: AsyncSession, user_data : UserCreate):
@@ -66,10 +67,3 @@ async def patch_user(session: AsyncSession, user_id: int, user_data: UserPatch):
     await session.commit()
     await session.refresh(user)
     return user
-
-
-
-
-
-
-

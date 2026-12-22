@@ -1,11 +1,10 @@
-from fastapi import FastAPI
-
 from contextlib import asynccontextmanager
 
-from app.core.redis import create_redis_client
-from app.api.users import user_router
-from app.api.tasks import task_router
+from fastapi import FastAPI
 
+from app.api.tasks import task_router
+from app.api.users import user_router
+from app.core.redis import create_redis_client
 
 
 @asynccontextmanager
@@ -29,6 +28,3 @@ app = FastAPI(lifespan=lifespan)
 
 app.include_router(user_router)
 app.include_router(task_router)
-
-
-

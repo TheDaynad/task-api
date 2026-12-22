@@ -1,7 +1,7 @@
-from http.client import responses
+from sqlalchemy import select
 
-from sqlalchemy import select,func
 from app.models.user import User
+
 
 async def test_create_user(client):
     response = await client.post("/users", json={"username": "john", "email": "test@example.com"})
@@ -29,6 +29,8 @@ async def test_get_users(client):
     response_get = await client.get("/users")
 
     data = response_get.json()
+    assert response_1.status_code == 200
+    assert response_2.status_code == 200
     assert response_get.status_code == 200
     assert len(data) == 2
     assert {user["username"] for user in data} == {"leo", "nikita"}
@@ -94,6 +96,7 @@ async def test_delete_user(client):
     response_delete = await client.delete(f"/users/{user_id}")
     response_get = await client.get(f"/users/{user_id}")
     data = response_get.json()
+    assert response_delete.status_code == 200
     assert response.status_code == 200
     assert response_get.status_code == 404
     assert data["detail"] == "User not found"

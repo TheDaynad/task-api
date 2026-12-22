@@ -1,14 +1,13 @@
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
-from httpx import AsyncClient, ASGITransport
-import pytest_asyncio
-
-from app.db.base import Base
-from app.models.user import User
-from app.models.task import Task
-from app.main import app
-from app.db.database import get_db
 import os
 
+import pytest_asyncio
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+import app.models
+from app.db.base import Base
+from app.db.database import get_db
+from app.main import app
 
 TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL","postgresql+asyncpg://task_api_test:000@localhost:5433/test_db")
 
@@ -54,8 +53,8 @@ async def override_dependency(override_get_db):
 
 @pytest_asyncio.fixture
 async def client(override_dependency):
-    async with app.router.lifespan_context(app):
-        async with AsyncClient(transport=ASGITransport(app=app),base_url="http://test") as client:
+    async with (app.router.lifespan_context(app),
+        AsyncClient(transport=ASGITransport(app=app),base_url="http://test") as client):
             yield client
 
 @pytest_asyncio.fixture

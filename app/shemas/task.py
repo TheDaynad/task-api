@@ -1,4 +1,5 @@
-from pydantic import BaseModel,ConfigDict
+from pydantic import BaseModel, ConfigDict
+
 
 class TaskCreate(BaseModel):
     title: str
@@ -25,4 +26,3 @@ class TaskPatch(BaseModel):
     title: str | None = None
     description: str | None = None
     is_completed: bool | None = None
-

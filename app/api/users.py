@@ -1,11 +1,16 @@
-from fastapi import APIRouter, Depends,HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-
-from app.shemas.user import UserCreate, UserUpdate, UserPatch, UserResponse
+from app.CRUD.user import (
+    create_user,
+    delete_user,
+    get_user,
+    get_users,
+    patch_user,
+    update_user,
+)
 from app.db.database import get_db
-from app.CRUD.user import create_user,get_users,get_user,delete_user,update_user,patch_user
-
+from app.shemas.user import UserCreate, UserPatch, UserResponse, UserUpdate
 
 user_router = APIRouter()
 

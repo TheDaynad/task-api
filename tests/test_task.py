@@ -1,5 +1,7 @@
 from redis import RedisError
+
 from app.main import app
+
 
 async def test_create_task(create_task):
     assert create_task["title"] == "test"
@@ -17,6 +19,8 @@ async def test_get_tasks(client):
     response_get_tasks = await client.get("/tasks")
     data = response_get_tasks.json()
     assert response_get_tasks.status_code == 200
+    assert response_tasks_one.status_code == 200
+    assert response_tasks_two.status_code == 200
     assert isinstance(data, list)
     assert len(data) == 2
     assert {task["title"] for task in data} == {"test_1", "test_2"}
@@ -73,9 +77,11 @@ async def test_get_user_tasks(client):
     response_post_task_two = await client.post("/tasks",json={"title":"test_9","description":"test_9","user_id":user_id})
     response_get_tasks = await client.get(f"/users/{user_id}/tasks")
     data = response_get_tasks.json()
-    response_get_tasks_none = await client.get(f"/users/9999/tasks")
+    response_get_tasks_none = await client.get("/users/9999/tasks")
     data_none = response_get_tasks_none.json()
     assert response_get_tasks.status_code == 200
+    assert response_post_task_one.status_code == 200
+    assert response_post_task_two.status_code == 200
     assert len(data) == 2
     assert {task["title"] for task in data} == {"test_8", "test_9"}
     assert response_get_tasks_none.status_code == 404
@@ -93,6 +99,9 @@ async def test_get_users_tasks(client):
     response_task_second_user = await client.post("/tasks",json={"title":"test_12","description":"test_12","user_id":user_id_two})
     response_get_tasks = await client.get(f"/users/{user_id_one}/tasks")
     data = response_get_tasks.json()
+    assert response_task_one_first_user.status_code == 200
+    assert response_task_two_first_user.status_code == 200
+    assert response_task_second_user.status_code == 200
     assert response_get_tasks.status_code == 200
     assert len(data) == 2
     assert {task["title"] for task in data} == {"test_10", "test_11"}
@@ -129,6 +138,7 @@ async def test_redis_put_cache(client):
     response_redis_get = await redis.get("tasks:list")
     response_put = await client.put(f"/tasks/{task_id}",json={"title":"test_14","description":"test_14","is_completed":True})
     assert response_put.status_code == 200
+    assert response_tasks.status_code == 200
     assert response_redis_get is not None
     assert await redis.get("tasks:list") is None
 
@@ -144,6 +154,7 @@ async def test_redis_patch_cache(client):
     response_redis_get = await redis.get("tasks:list")
     response_patch = await client.patch(f"/tasks/{task_id}",json={"is_completed":True})
     assert response_patch.status_code == 200
+    assert response_tasks.status_code == 200
     assert response_redis_get is not None
     assert await redis.get("tasks:list") is None
 
@@ -159,6 +170,7 @@ async def test_redis_delete_cache(client):
     response_redis_get = await redis.get("tasks:list")
     response_delete = await client.delete(f"/tasks/{task_id}")
     assert response_delete.status_code == 200
+    assert response_tasks.status_code == 200
     assert response_redis_get is not None
     assert await redis.get("tasks:list") is None
 
@@ -204,7 +216,7 @@ async def test_get_tasks_redis_error(client,create_task,monkeypatch):
 
     monkeypatch.setattr(app.state.redis, "get", broken_get)
 
-    response_get = await client.get(f"/tasks")
+    response_get = await client.get("/tasks")
 
     assert response_get.status_code == 200
     assert create_task in response_get.json()
@@ -216,7 +228,7 @@ async def test_get_tasks_redis_error_cache(client,create_task,monkeypatch):
 
     monkeypatch.setattr(app.state.redis, "setex", broken_setex)
 
-    response_get = await client.get(f"/tasks")
+    response_get = await client.get("/tasks")
 
     assert response_get.status_code == 200
     assert create_task in response_get.json()
@@ -225,5 +237,5 @@ async def test_delete_tasks_redis_error(client,create_user,monkeypatch):
     async def broken_delete(*keys):
         raise RedisError("Redis unavailable")
     monkeypatch.setattr(app.state.redis, "delete", broken_delete)
-    response_post = await client.post(f"/tasks",json={"title":"test","description":"test","user_id":create_user["id"]})
+    response_post = await client.post("/tasks",json={"title":"test","description":"test","user_id":create_user["id"]})
     assert response_post.status_code == 200

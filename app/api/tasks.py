@@ -1,14 +1,23 @@
-from fastapi import APIRouter, Depends,HTTPException
-from sqlalchemy.ext.asyncio import AsyncSession
-from redis.asyncio import Redis
-from redis.exceptions import RedisError
 import json
 
-from app.shemas.task import TaskCreate, TaskResponse, TaskUpdate, TaskPatch
-from app.db.database import get_db
-from app.CRUD.task import create_task,get_tasks,get_task,update_task,patch_task,get_user_tasks,delete_task
-from app.CRUD.user import get_user
+from fastapi import APIRouter, Depends, HTTPException
+from redis.asyncio import Redis
+from redis.exceptions import RedisError
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.core.redis import get_redis
+from app.CRUD.task import (
+    create_task,
+    delete_task,
+    get_task,
+    get_tasks,
+    get_user_tasks,
+    patch_task,
+    update_task,
+)
+from app.CRUD.user import get_user
+from app.db.database import get_db
+from app.shemas.task import TaskCreate, TaskPatch, TaskResponse, TaskUpdate
 
 task_router = APIRouter()
 
@@ -46,14 +55,14 @@ async def get_tasks_endpoint(session: AsyncSession = Depends(get_db),redis: Redi
     tasks_json =json.dumps(tasks_data)
 
     try:
-        await redis.setex(f"tasks:list",300,tasks_json)
+        await redis.set("tasks:list",tasks_json,ex=300)
     except RedisError:
         pass
 
     return tasks
 
 @task_router.get("/tasks/{task_id}",response_model=TaskResponse)
-async def get_tasks_endpoint(task_id: int,session: AsyncSession = Depends(get_db),redis: Redis = Depends(get_redis)):
+async def get_tasks_by_id_endpoint(task_id: int,session: AsyncSession = Depends(get_db),redis: Redis = Depends(get_redis)):
     try:
         cached_task = await redis.get(f"task:{task_id}")
     except RedisError:
@@ -70,7 +79,7 @@ async def get_tasks_endpoint(task_id: int,session: AsyncSession = Depends(get_db
     task_data = TaskResponse.model_validate(task).model_dump_json()
 
     try:
-        await redis.setex(f'task:{task_id}',300,task_data)
+        await redis.set(f'task:{task_id}',task_data,ex=300)
     except RedisError:
         pass
 
@@ -83,7 +92,7 @@ async def update_task_endpoint(task: TaskUpdate, task_id : int,session: AsyncSes
     if updated_task is None:
         raise HTTPException(status_code=404, detail="Task not found")
     try:
-        await redis.delete(f"task:{task_id}",f"tasks:list")
+        await redis.delete(f"task:{task_id}","tasks:list")
     except RedisError:
         pass
     return updated_task
@@ -96,7 +105,7 @@ async def patch_task_endpoint(task: TaskPatch, task_id : int, session: AsyncSess
     if patched_task is None:
         raise HTTPException(status_code=404, detail="Task not found")
     try:
-        await redis.delete(f"task:{task_id}",f"tasks:list")
+        await redis.delete(f"task:{task_id}","tasks:list")
     except RedisError:
         pass
     return patched_task
@@ -118,7 +127,6 @@ async def delete_task_endpoint(task_id: int,session: AsyncSession = Depends(get_
     if deleted_task == 0:
         raise HTTPException(status_code=404, detail="Task not found")
     try:
-        await redis.delete(f"task:{task_id}",f"tasks:list")
+        await redis.delete(f"task:{task_id}","tasks:list")
     except RedisError:
         pass
-    return
