@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
-from redis.exceptions import RedisError
 
 from fastapi import FastAPI
+from redis.exceptions import RedisError
 
 from app.api.tasks import task_router
 from app.api.users import user_router
