@@ -23,3 +23,11 @@ htmlcov/
 
 # Local database files
 *.db
+
+# Ruff cache
+.ruff_cache/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
