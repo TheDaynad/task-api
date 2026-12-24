@@ -50,6 +50,64 @@ Implemented features:
 
 PostgreSQL remains the primary data source. Redis is an auxiliary service.
 
+## Testing
+
+The project uses pytest and pytest-asyncio for automated testing.
+
+PostgreSQL and Redis must be running, and the `TEST_DATABASE_URL` environment variable must be configured.
+
+### Set up local environment
+
+Create a virtual environment:
+
+```powershell
+python -m venv .venv
+```
+
+Activate it (Windows PowerShell):
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### Run tests
+
+```bash
+python -m pytest -v
+```
+
+## Code Quality
+
+Ruff is used for linting and code quality checks.
+
+Run:
+
+```bash
+python -m ruff check .
+```
+
+Automatically fix supported issues:
+
+```bash
+python -m ruff check . --fix
+```
+
+## Continuous Integration
+
+GitHub Actions automatically runs the following checks:
+
+- Ruff linting
+- Automated tests with PostgreSQL and Redis
+- Docker image build
+
+The workflow runs on pushes and pull requests to the `main` branch.
+
 ## API Endpoints
 
 ### Users
@@ -81,6 +139,7 @@ PostgreSQL remains the primary data source. Redis is an auxiliary service.
 
 - Docker Desktop
 - Git
+- Python 3.13+
 
 ### Clone the repository
 
@@ -110,6 +169,23 @@ Make sure `REDIS_URL` is configured:
 ```env
 REDIS_URL=redis://redis:6379/0
 ```
+When running locally, use:
+
+```env
+REDIS_URL=redis://localhost:6379/0
+```
+
+Docker Compose configures the Redis URL automatically for the API container.
+
+### Database Configuration
+
+The application uses PostgreSQL as its primary database.
+
+When running locally, the database connection uses `localhost:5433`.
+
+When running with Docker Compose, the API connects to PostgreSQL using the internal service hostname `postgres:5432`.
+
+Docker Compose overrides the `DATABASE_URL` for the API container automatically.
 
 ### Start the application
 
